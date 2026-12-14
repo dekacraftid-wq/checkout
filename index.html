@@ -206,7 +206,7 @@
         <h1 id="productName">Memuat produk…</h1>
         <p class="desc" id="productDesc">Setelah pembayaran berhasil, akun member kamu langsung dibuat dan akses produk ini otomatis terbuka di member area — link Drive, video YouTube, dan materi lainnya tampil langsung di sana.</p>
         <div class="price-box">
-          <div><small>Total bayar</small><div class="price" id="productPrice">—</div></div>
+          <div><small>Total bayar</small><div id="productOldPrice" style="display:none;color:var(--muted);font-weight:700;text-decoration:line-through"></div><div class="price" id="productPrice">—</div></div>
           <div class="price-note">Sekali bayar<br>Tanpa biaya tambahan</div>
         </div>
         <ul class="includes">
@@ -331,6 +331,8 @@
     nameEl.textContent = p.name;
     if (p.desc) descEl.textContent = p.desc;
     priceEl.textContent = formatIDR(p.priceIdr);
+    var oldEl=document.getElementById("productOldPrice");
+    if(oldEl){ if(p.oldPriceIdr && p.oldPriceIdr>p.priceIdr){ oldEl.textContent=formatIDR(p.oldPriceIdr); oldEl.style.display="block"; } else oldEl.style.display="none"; }
     payBtnText.textContent = "Bayar Sekarang — " + formatIDR(p.priceIdr);
     document.title = "Checkout " + p.name + " — Ruang Mentor";
     loadingEl.classList.add("hidden");
@@ -359,7 +361,7 @@
       })
       .then(function(data){
         if (!data || data.active === false || !data.name || data.priceIdr == null) throw { code:"NOT_FOUND" };
-        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, desc: data.desc || data.description || undefined });
+        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, oldPriceIdr: data.oldPriceIdr || 0, desc: data.desc || data.description || undefined });
       })
       .catch(function(err){
         if (err && err.code === "NOT_FOUND") { showNotFound(); return; }
