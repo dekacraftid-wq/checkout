@@ -427,7 +427,7 @@
     .then(function(r){
       if (r.data && r.data.ok) {
         appliedCoupon = r.data.code; finalPrice = r.data.finalAmount;
-        msg.textContent = "Kupon " + appliedCoupon + " dipakai, kamu hemat " + formatIDR(r.data.discount) + ".";
+        msg.textContent = "Kupon " + appliedCoupon + " dipakai, kamu hemat " + formatIDR(r.data.discount) + "." + (r.data.remaining != null ? " Sisa kuota kupon ini tinggal " + r.data.remaining + " lagi, buruan selesaikan pembayaranmu." : "");
         priceEl.textContent = formatIDR(finalPrice);
         payBtnText.textContent = "Bayar Sekarang — " + formatIDR(finalPrice);
       } else {
