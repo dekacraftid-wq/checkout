@@ -264,6 +264,7 @@
           <div class="err">Password minimal 6 karakter.</div>
         </div>
 
+        <div id="couponBanner" style="display:none;margin-bottom:14px;padding:14px 16px;border:1.5px dashed #FF6B00;border-radius:14px;background:#FFF4E8"></div>
         <div class="field" id="field-coupon">
           <label for="inputCoupon">Punya kode kupon?</label>
           <div style="display:flex;gap:8px">
@@ -411,6 +412,26 @@
       emailExistsBox.classList.remove("show"); hideAlert();
     });
   });
+
+  function loadCouponBanner(){
+    fetch(WORKER_URL + "/coupon/for-product?productId=" + encodeURIComponent(productId))
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        var list = (data && data.coupons) || [];
+        if (!list.length) return;
+        var top = list[0];
+        var banner = document.getElementById("couponBanner");
+        banner.innerHTML = "<strong style=\"color:#B34700\">Ada kupon buat kamu.</strong> Pakai kode <strong>" + top.code + "</strong>, kamu hemat " + formatIDR(top.discount) + "."
+          + (top.remaining != null ? " Sisa kuotanya tinggal <strong>" + top.remaining + " lagi</strong>." : "")
+          + " <button type=\"button\" id=\"btnUseCoupon\" style=\"margin-left:6px;padding:6px 14px;border:0;border-radius:999px;background:#FF6B00;color:#fff;font-weight:800;cursor:pointer\">Pakai kupon ini</button>";
+        banner.style.display = "block";
+        document.getElementById("btnUseCoupon").addEventListener("click", function(){
+          document.getElementById("inputCoupon").value = top.code;
+          document.getElementById("btnCoupon").click();
+        });
+      }).catch(function(){});
+  }
+  loadCouponBanner();
 
   var appliedCoupon = "";
   var finalPrice = null;
