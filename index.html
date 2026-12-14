@@ -171,23 +171,23 @@
   <!-- State: produk tidak ada di URL -->
   <section id="missingState" class="card state-card hidden">
     <div class="eyebrow" style="text-align:center">Checkout Ruang Mentor</div>
-    <h2>Link checkout belum lengkap</h2>
-    <p>Halaman ini butuh kode produk di alamatnya, contohnya <strong>?produk=vidora</strong>. Silakan kembali ke halaman produk lalu klik tombol <strong>Beli</strong> di sana — kamu akan diarahkan ke sini dengan produk yang benar.</p>
+    <h2>Produk tidak ditemukan</h2>
+    <p>Produk tidak ditemukan. Link checkout-nya mungkin salah atau produknya sudah tidak dijual. Silakan kembali ke halaman produk lalu klik tombol <strong>Beli</strong> di sana, atau lihat produk yang tersedia di member area.</p>
     <div class="state-actions">
-      <a class="btn btn-navy" href="https://member.ruangmentor.id">Ke Member Area</a>
-      <a class="btn btn-outline" href="?produk=vidora">Coba: Vidora</a>
-      <a class="btn btn-outline" href="?produk=youtube">Coba: Kelas YouTube</a>
+      <a class="btn btn-navy" href="https://member.ruangmentor.id/">Ke Member Area</a>
+      <a class="btn btn-outline" href="https://wa.me/6281392974723" target="_blank" rel="noopener">Chat Admin WA 081392974723</a>
     </div>
     <p style="margin-top:16px;font-size:.84rem">Sudah punya akun? Beli dari member area saja — produk baru juga muncul di sana otomatis.</p>
   </section>
 
-  <!-- State: produk tidak ditemukan / nonaktif -->
+  <!-- State: produk tidak ditemukan / nonaktif / gagal dimuat -->
   <section id="notFoundState" class="card state-card hidden">
     <div class="eyebrow" style="text-align:center">Produk tidak tersedia</div>
-    <h2>Produk tidak ditemukan atau sedang tidak aktif</h2>
-    <p id="notFoundText">Produk ini mungkin sudah tidak dijual atau link-nya salah ketik. Cek lagi link dari halaman produk, atau lihat produk yang tersedia di member area.</p>
+    <h2>Produk tidak ditemukan</h2>
+    <p id="notFoundText">Produk tidak ditemukan. Link checkout-nya mungkin salah atau produknya sudah tidak dijual. Cek lagi link dari halaman produk, atau lihat produk yang tersedia di member area.</p>
     <div class="state-actions">
-      <a class="btn btn-navy" href="https://member.ruangmentor.id">Lihat di Member Area</a>
+      <a class="btn btn-navy" href="https://member.ruangmentor.id/">Lihat di Member Area</a>
+      <a class="btn btn-outline" href="https://wa.me/6281392974723" target="_blank" rel="noopener">Chat Admin WA 081392974723</a>
       <button class="btn btn-outline" id="retryProductBtn" type="button">Coba Muat Ulang</button>
     </div>
   </section>
@@ -297,15 +297,6 @@
   var WORKER_URL = "https://ruang-mentor-doku.dekacraftid.workers.dev";
   var MEMBER_URL = "https://member.ruangmentor.id";
 
-  // Seed fallback — dipakai HANYA kalau endpoint /product belum live (Worker v2 masih pengerjaan paralel).
-  // Harga final tetap dari server kalau server menjawab.
-  var FALLBACK = {
-    vidora:  { productId:"vidora",  name:"Vidora — Aplikasi Pembuat Video Affiliate", priceIdr:35000, active:true,
-               desc:"Aplikasi pembuat video affiliate dari link produk Shopee / TikTok: storyboard hook–demo–CTA, 18 gaya konten, hasil film MP4 + cover + caption. Link Drive aplikasi + video bonus tampil di member area setelah bayar." },
-    youtube: { productId:"youtube", name:"Kelas YouTube — YouTube Automation Masterclass", priceIdr:150000, active:true,
-               desc:"Kelas rekaman YouTube Automation: riset niche, produksi konten, sampai monetisasi. Semua rekaman YouTube tampil langsung di member area setelah bayar." }
-  };
-
   var params = new URLSearchParams(window.location.search);
   var productId = (params.get("produk") || params.get("productId") || params.get("product") || "").trim().toLowerCase();
 
@@ -368,17 +359,11 @@
       })
       .then(function(data){
         if (!data || data.active === false || !data.name || data.priceIdr == null) throw { code:"NOT_FOUND" };
-        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, desc: (FALLBACK[productId] && FALLBACK[productId].desc) || undefined });
+        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, desc: data.desc || data.description || undefined });
       })
       .catch(function(err){
-        // Endpoint v2 belum live / jaringan gagal: pakai seed untuk produk yang dikenal supaya halaman tetap bisa diuji.
-        var fb = FALLBACK[productId];
-        if (fb && (!err || err.code !== "NOT_FOUND" || true)) {
-          // Kalau server eksplisit 404 untuk produk tak dikenal, jangan fallback.
-          if (err && err.code === "NOT_FOUND" && !fb) { showNotFound(); return; }
-          if (fb) { renderProduct(fb); return; }
-        }
-        showNotFound();
+        if (err && err.code === "NOT_FOUND") { showNotFound(); return; }
+        showNotFound("Produk belum bisa dimuat. Koneksi atau server pembayaran lagi bermasalah — coba muat ulang sebentar lagi. Kalau tetap gagal, lihat produk yang tersedia di member area atau chat admin ya.");
       });
   }
   document.getElementById("retryProductBtn").addEventListener("click", loadProduct);
