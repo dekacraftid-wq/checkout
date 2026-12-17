@@ -270,6 +270,7 @@
             <input id="inputCoupon" type="text" placeholder="Masukkan kode kupon" autocomplete="off" style="text-transform:uppercase" />
             <button type="button" id="btnCoupon" style="white-space:nowrap;padding:0 18px;border-radius:12px;border:1px solid var(--field-border);background:var(--cream);font-weight:800;cursor:pointer">Pakai</button>
           </div>
+          <p class="hint" id="couponNote" style="display:none"></p>
           <p class="hint" id="couponMsg">Kosongkan kalau tidak punya kupon.</p>
         </div>
 
@@ -343,6 +344,8 @@
     var oldEl=document.getElementById("productOldPrice");
     if(oldEl){ if(p.oldPriceIdr && p.oldPriceIdr>p.priceIdr){ oldEl.textContent=formatIDR(p.oldPriceIdr); oldEl.style.display="block"; } else oldEl.style.display="none"; }
     payBtnText.textContent = "Bayar Sekarang — " + formatIDR(p.priceIdr);
+    var noteEl=document.getElementById("couponNote");
+    if(noteEl){ if(p.couponNote){ noteEl.textContent=p.couponNote; noteEl.style.display="block"; } else { noteEl.textContent=""; noteEl.style.display="none"; } }
     document.title = "Checkout " + p.name + " — Ruang Mentor";
     loadingEl.classList.add("hidden");
     contentEl.classList.remove("hidden");
@@ -370,7 +373,7 @@
       })
       .then(function(data){
         if (!data || data.active === false || !data.name || data.priceIdr == null) throw { code:"NOT_FOUND" };
-        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, oldPriceIdr: data.oldPriceIdr || 0, desc: data.desc || data.description || undefined });
+        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, oldPriceIdr: data.oldPriceIdr || 0, couponNote: data.couponNote || "", desc: data.desc || data.description || undefined });
       })
       .catch(function(err){
         if (err && err.code === "NOT_FOUND") { showNotFound(); return; }
