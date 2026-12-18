@@ -365,20 +365,32 @@
   function loadProduct(){
     loadingEl.classList.remove("hidden"); contentEl.classList.add("hidden");
     notFoundState.classList.add("hidden"); grid.classList.remove("hidden"); howSection.classList.remove("hidden");
-    fetch(WORKER_URL + "/product?productId=" + encodeURIComponent(productId), { method:"GET" })
-      .then(function(res){
-        if (res.status === 404) throw { code:"NOT_FOUND" };
-        if (!res.ok) throw { code:"SERVER" };
-        return res.json();
-      })
-      .then(function(data){
-        if (!data || data.active === false || !data.name || data.priceIdr == null) throw { code:"NOT_FOUND" };
-        renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, oldPriceIdr: data.oldPriceIdr || 0, couponNote: data.couponNote || "", desc: data.desc || data.description || undefined });
-      })
-      .catch(function(err){
-        if (err && err.code === "NOT_FOUND") { showNotFound(); return; }
-        showNotFound("Produk belum bisa dimuat. Koneksi atau server pembayaran lagi bermasalah — coba muat ulang sebentar lagi. Kalau tetap gagal, lihat produk yang tersedia di member area atau chat admin ya.");
-      });
+    var attempt = 0;
+    function tryLoad(){
+      attempt++;
+      var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = controller ? setTimeout(function(){ controller.abort(); }, 8000) : null;
+      var opts = { method:"GET" };
+      if (controller) opts.signal = controller.signal;
+      fetch(WORKER_URL + "/product?productId=" + encodeURIComponent(productId) + "&_=" + Date.now(), opts)
+        .then(function(res){
+          if (res.status === 404) throw { code:"NOT_FOUND" };
+          if (!res.ok) throw { code:"SERVER" };
+          return res.json();
+        })
+        .then(function(data){
+          if (timer) clearTimeout(timer);
+          if (!data || data.active === false || !data.name || data.priceIdr == null) throw { code:"NOT_FOUND" };
+          renderProduct({ productId: data.productId || productId, name: data.name, priceIdr: data.priceIdr, oldPriceIdr: data.oldPriceIdr || 0, couponNote: data.couponNote || "", desc: data.desc || data.description || undefined });
+        })
+        .catch(function(err){
+          if (timer) clearTimeout(timer);
+          if (err && err.code === "NOT_FOUND") { showNotFound(); return; }
+          if (attempt < 3) { setTimeout(tryLoad, 1500); return; }
+          showNotFound("Produk belum bisa dimuat. Koneksi atau server pembayaran lagi bermasalah — coba muat ulang sebentar lagi. Kalau tetap gagal, lihat produk yang tersedia di member area atau chat admin ya.");
+        });
+    }
+    tryLoad();
   }
   document.getElementById("retryProductBtn").addEventListener("click", loadProduct);
   loadProduct();
