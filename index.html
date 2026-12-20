@@ -234,7 +234,8 @@
 
       <form id="checkoutForm" novalidate>
         <div class="field" id="field-name">
-          <label for="inputName">Nama lengkap <span>*</span></label>
+          <div id="affiliateBanner" style="display:none;background:#FFF3E8;border:1px solid #FF8C00;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem"></div>
+<label for="inputName">Nama lengkap <span>*</span></label>
           <input id="inputName" name="name" type="text" autocomplete="name" placeholder="Contoh: Budi Santoso" required />
           <div class="err">Nama lengkap wajib diisi, minimal 3 huruf.</div>
         </div>
@@ -317,6 +318,15 @@
     var refMatch = document.cookie.match(/(?:^|; )rm_ref=([^;]*)/);
     if (refMatch) refCode = decodeURIComponent(refMatch[1]);
     if (!refCode) { try { refCode = localStorage.getItem("rm_ref") || ""; } catch (e) {} }
+  }
+
+  if (refCode) {
+    fetch(WORKER_URL + "/affiliate/resolve?ref=" + encodeURIComponent(refCode)).then(function(r){return r.json();}).then(function(d){
+      if (d && d.ok) {
+        var b = document.getElementById("affiliateBanner");
+        if (b) { b.style.display = "block"; b.textContent = "Kamu daftar lewat affiliate: " + (d.name || d.code); }
+      }
+    }).catch(function(){});
   }
 
   var grid = document.getElementById("checkoutGrid");
