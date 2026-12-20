@@ -234,8 +234,7 @@
 
       <form id="checkoutForm" novalidate>
         <div class="field" id="field-name">
-          <div id="affiliateBanner" style="display:none;background:#FFF3E8;border:1px solid #FF8C00;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem"></div>
-<label for="inputName">Nama lengkap <span>*</span></label>
+          <label for="inputName">Nama lengkap <span>*</span></label>
           <input id="inputName" name="name" type="text" autocomplete="name" placeholder="Contoh: Budi Santoso" required />
           <div class="err">Nama lengkap wajib diisi, minimal 3 huruf.</div>
         </div>
@@ -275,7 +274,8 @@
           <p class="hint" id="couponMsg">Kosongkan kalau tidak punya kupon.</p>
         </div>
 
-        <button type="submit" class="cta" id="payBtn">
+        <div id="affiliateBanner" style="display:none;background:#FFF3E8;border:1px solid #FF8C00;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem"></div>
+<button type="submit" class="cta" id="payBtn">
           <span class="spinner" aria-hidden="true"></span>
           <span id="payBtnText">Bayar Sekarang →</span>
         </button>
