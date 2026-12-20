@@ -309,6 +309,15 @@
 
   var params = new URLSearchParams(window.location.search);
   var productId = (params.get("produk") || params.get("productId") || params.get("product") || "").trim().toLowerCase();
+  var refCode = (params.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 32);
+  if (refCode) {
+    document.cookie = "rm_ref=" + encodeURIComponent(refCode) + "; max-age=315360000; path=/; domain=.ruangmentor.id; SameSite=Lax";
+    try { localStorage.setItem("rm_ref", refCode); } catch (e) {}
+  } else {
+    var refMatch = document.cookie.match(/(?:^|; )rm_ref=([^;]*)/);
+    if (refMatch) refCode = decodeURIComponent(refMatch[1]);
+    if (!refCode) { try { refCode = localStorage.getItem("rm_ref") || ""; } catch (e) {} }
+  }
 
   var grid = document.getElementById("checkoutGrid");
   var missingState = document.getElementById("missingState");
@@ -490,7 +499,7 @@
     fetch(WORKER_URL + "/guest-checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: v.name, email: v.email, wa: v.wa, password: v.password, productId: productId, couponCode: appliedCoupon || document.getElementById("inputCoupon").value.trim().toUpperCase() })
+      body: JSON.stringify({ name: v.name, email: v.email, wa: v.wa, password: v.password, productId: productId, couponCode: appliedCoupon || document.getElementById("inputCoupon").value.trim().toUpperCase(), ref: refCode })
     }).then(function(res){
       return res.text().then(function(txt){
         var data = null;
